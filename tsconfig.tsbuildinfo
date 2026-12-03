@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/accentbar.tsx","./src/components/audioplayer.tsx","./src/components/diagnosticreport.tsx","./src/components/dossierarena.tsx","./src/components/prepplayer.tsx","./src/data/dossierdata.ts","./src/data/prepdata.ts","./src/types/lesson.ts","./src/utils/frenchgrading.ts","./src/utils/gradeengine.ts"],"version":"5.7.3"}
