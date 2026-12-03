@@ -14,6 +14,7 @@ import { gradePrepStep } from '../utils/gradeEngine';
 
 interface CurriculumLibraryProps {
   state: UserState;
+  initialLevel?: 'ALL' | CefrLevel;
   onOpenCodCoi: () => void;
   onOpenStandaloneModule: (stepId: string) => void;
 }
@@ -30,10 +31,11 @@ const CATEGORIES: Array<'ALL' | SubjectCategory> = [
 
 export const CurriculumLibrary: React.FC<CurriculumLibraryProps> = ({
   state,
+  initialLevel = 'ALL',
   onOpenCodCoi,
   onOpenStandaloneModule,
 }) => {
-  const [levelFilter, setLevelFilter] = useState<'ALL' | CefrLevel>('ALL');
+  const [levelFilter, setLevelFilter] = useState<'ALL' | CefrLevel>(initialLevel);
   const [catFilter, setCatFilter] = useState<'ALL' | SubjectCategory>('ALL');
 
   const allCards = [
