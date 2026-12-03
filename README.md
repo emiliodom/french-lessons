@@ -7,7 +7,7 @@ An interactive French **Lesson Player & Dossier Arena** built around **Cosmopoli
 ## Pedagogical Philosophy
 
 - **Zero Dossier Spoilers in Prep:** The 6-step Preparation Path teaches every grammar rule, verb construction, negation/imperative reflex, and real-time listening/speaking skill using **100% original A1–A2 travel examples** — never giving away the answers to your homework dossier.
-- **Immersive Audio Training:** Includes 37 generated French training audio clips (`public/audio/prep/`) plus the authentic textbook audio tracks for **Activity 3** (`CACOS2_PISTE012.mp3`) and **Activity 8** (`CACOS2_PISTE013.mp3`), complete with playback speed controls (`0.8× / 1× / 1.15×`) and turn-by-turn segment cueing.
+- **Immersive Audio & Voice Studio:** Includes **43 generated French training audio clips** (`public/audio/prep/`), a **Blind Listening & Dictation Lab** (audio-only with hidden transcripts), an in-browser **Microphone Self-Recorder** (`VoiceRecorder.tsx`) to compare your spoken French with native models, plus the authentic textbook audio tracks for **Activity 3** (`CACOS2_PISTE012.mp3`) and **Activity 8** (`CACOS2_PISTE013.mp3`).
 - **Built-in French Accent Bar:** Every typed input and textarea includes a non-intrusive French Accent Bar (`é è ê ë à â ç ù û ô î ï œ ' -` + uppercase toggle) that inserts characters at the cursor position without losing focus — ideal for non-French keyboards.
 - **Automated Grading & Diagnostic Report:** Grades both the Prep Modules and all 8 Dossier Activities, detects specific A1–A2 error patterns (COD/COI confusion, missing vowel elision `l'`, `leurs` vs `leur`, negation order, imperative hyphens, missing accents), and produces a printable **What Went Well / What Needs Updating** summary with direct links to review steps.
 
@@ -15,13 +15,14 @@ An interactive French **Lesson Player & Dossier Arena** built around **Cosmopoli
 
 ## Learning Path Structure
 
-### Part 1 — Préparation (6 Steps, Zero Spoilers)
+### Part 1 — Préparation (7 Steps, Zero Spoilers)
 1. **Le Déclic : COD vs COI** — Spot direct objects vs `à + person` in 1 second.
 2. **Les Pronoms COD (`le, la, l', les`)** — Gender, number, word order, and vowel elision.
 3. **Les Pronoms COI (`lui, leur`)** — Singular `lui` (masculine & feminine) and invariable plural `leur`.
 4. **Les Verbes Caméléons** — Dual-construction verbs (`donner`, `écrire`, `conseiller`, `expliquer`, `envoyer`, `offrir`, etc.).
 5. **Négation, Impératif & Futur** — Negation sandwich (`ne + pronom + verbe + pas`), affirmative imperative hyphen (`donne-lui !`), and two-verb placement (`je vais lui téléphoner`).
-6. **Simulateur Temps Réel** — 8-turn live audio teacher Q&A drill with optional 12s / 8s countdown timer and native model audio answers.
+6. **Simulateur Temps Réel** — 8-turn live audio teacher Q&A drill with optional 12s / 8s countdown timer, **microphone self-recording**, and native model audio answers.
+7. **Écoute Aveugle & Dictée** — 6 audio-only ear-training challenges (transcripts hidden by default) to lock in `le/la/l'/les/lui/leur` reflexes at natural speed.
 
 ### Part 2 — Dossier Final (Interactive PDF Dossier Arena)
 Faithful interactive conversion of all 8 activities from *Cosmopolite 2 — Cahier, Dossier 1, Leçon 3*:
@@ -39,6 +40,10 @@ Faithful interactive conversion of all 8 activities from *Cosmopolite 2 — Cahi
 - Separate Prep vs Dossier scores and per-skill mastery bars.
 - **Ce qui va très bien** (strengths) & **À revoir / À améliorer** (targeted remediation links).
 - Printable / PDF-exportable report (`Imprimer / PDF`).
+
+### Part 4 — Standalone A1–B1 Curriculum Catalog (18 Modules)
+- Browse all **18 pre-authored standalone French subjects** (6 A1, 6 A2, 6 B1 across 5 categories) directly inside the **18 Modules Autonomes** tab or in [`curriculum/subjects.json`](curriculum/subjects.json) and [`curriculum/BUILDER_HANDOFF.md`](curriculum/BUILDER_HANDOFF.md).
+- Every subject includes pre-written rules, TTS audio scripts, and starter drills ready to hand off to a builder with minimal token usage.
 
 ---
 

@@ -59,6 +59,14 @@ const CLIPS = [
   { id: 'sim-q8', voice: 'Amélie', rate: 162, text: "Tu expliques l'itinéraire à tes amis avant le départ ?" },
   { id: 'sim-a8', voice: 'Thomas', rate: 162, text: "Oui, je leur explique l'itinéraire." },
 
+  // Step 7: Blind Listening & Dictation Lab (6 pure audio clips)
+  { id: 'blind-1', voice: 'Amélie', rate: 156, text: "Je la visite demain." },
+  { id: 'blind-2', voice: 'Thomas', rate: 156, text: "Je lui téléphone ce soir." },
+  { id: 'blind-3', voice: 'Amélie', rate: 156, text: "Non, je ne leur écris pas." },
+  { id: 'blind-4', voice: 'Thomas', rate: 156, text: "Oui, je l'ai dans mon sac." },
+  { id: 'blind-5', voice: 'Amélie', rate: 156, text: "Donne-lui ton adresse !" },
+  { id: 'blind-6', voice: 'Thomas', rate: 156, text: "Nous les rencontrons à la gare." },
+
   // Dossier Activity 5 optional oral partner prompts (open-ended, no answers spoiled!)
   { id: 'act5-p1', voice: 'Amélie', rate: 162, text: "Question 1 : Tu choisis l'avion ou le train quand tu pars en vacances ?" },
   { id: 'act5-p2', voice: 'Thomas', rate: 162, text: "Question 2 : Tu téléphones à ta famille tous les jours en voyage ?" },

@@ -8,11 +8,13 @@ import {
   FileText,
   GraduationCap,
   Headphones,
+  Layers,
   Menu,
   Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
+import { CurriculumLibrary } from './components/CurriculumLibrary';
 import { DiagnosticReport } from './components/DiagnosticReport';
 import { DOSSIER_ACTIVITIES, DossierArena } from './components/DossierArena';
 import { PrepPlayer } from './components/PrepPlayer';
@@ -152,7 +154,7 @@ export default function App() {
 
           <div className="nav-group-title">
             <span>Partie 1 · Préparation</span>
-            <span className="nav-count">{prepDoneCount}/6</span>
+            <span className="nav-count">{prepDoneCount}/{PREP_STEPS.length}</span>
           </div>
           {PREP_STEPS.map((step) => {
             const done = !!state.prepChecked[step.id];
@@ -205,6 +207,19 @@ export default function App() {
             {summary.allGrades.length > 0 && (
               <span className="nav-score-tag">{summary.overallPct}%</span>
             )}
+          </button>
+
+          <div className="nav-group-title">
+            <span>Catalogue A1–B1</span>
+            <span className="nav-count">18</span>
+          </div>
+          <button
+            type="button"
+            className={`nav-item ${activeView === 'library' ? 'is-active' : ''}`}
+            onClick={() => navigate('library')}
+          >
+            <Layers size={16} />
+            <span>18 Modules Autonomes</span>
           </button>
         </nav>
 
@@ -394,6 +409,9 @@ export default function App() {
         )}
 
         {activeView === 'report' && <DiagnosticReport state={state} onNavigate={navigate} />}
+        {activeView === 'library' && (
+          <CurriculumLibrary onOpenLiveModule={() => navigate('prep-1')} />
+        )}
       </main>
     </div>
   );

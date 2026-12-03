@@ -3,6 +3,8 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
+  Eye,
+  EyeOff,
   HelpCircle,
   Lightbulb,
   RotateCcw,
@@ -13,6 +15,7 @@ import type { ItemGrade, PrepStep, UserState } from '../types/lesson';
 import { gradePrepStep } from '../utils/gradeEngine';
 import { FrenchInput } from './AccentBar';
 import { AudioPlayer } from './AudioPlayer';
+import { VoiceRecorder } from './VoiceRecorder';
 
 interface PrepPlayerProps {
   step: PrepStep;
@@ -43,6 +46,7 @@ export const PrepPlayer: React.FC<PrepPlayerProps> = ({
   const [timerMode, setTimerMode] = useState<number>(0); // 0 = off, 12 = 12s
   const [activeTimerId, setActiveTimerId] = useState<string | null>(null);
   const [secondsLeft, setSecondsLeft] = useState<number>(0);
+  const [revealedBlind, setRevealedBlind] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (!activeTimerId || secondsLeft <= 0) return;
@@ -64,7 +68,7 @@ export const PrepPlayer: React.FC<PrepPlayerProps> = ({
     <div className="lesson-stage">
       <header className="stage-header">
         <div className="stage-header__eyebrow">
-          <span className="pill pill--teal">Préparation · Étape {step.number} / 6</span>
+          <span className="pill pill--teal">Préparation · Étape {step.number} / 7</span>
           <span className="pill pill--soft">
             <Clock size={13} /> {step.duration}
           </span>
@@ -191,15 +195,34 @@ export const PrepPlayer: React.FC<PrepPlayerProps> = ({
                 >
                   <div className="exercise-card__head">
                     <span className="exercise-num">#{idx + 1}</span>
-                    <div>
+                    <div style={{ flex: 1 }}>
                       <p className="exercise-prompt">{ex.prompt}</p>
                       {ex.context && <p className="exercise-context">{ex.context}</p>}
                     </div>
+                    {ex.blindTranscript && (
+                      <button
+                        type="button"
+                        className="chip-btn"
+                        onClick={() =>
+                          setRevealedBlind((prev) => ({ ...prev, [ex.id]: !prev[ex.id] }))
+                        }
+                      >
+                        {revealedBlind[ex.id] ? <EyeOff size={13} /> : <Eye size={13} />}
+                        {revealedBlind[ex.id] ? 'Masquer indice' : 'Indice texte'}
+                      </button>
+                    )}
                   </div>
                   {ex.audioUrl && (
                     <div className="exercise-audio">
-                      <AudioPlayer src={ex.audioUrl} label="Écouter la question" compact />
+                      <AudioPlayer
+                        src={ex.audioUrl}
+                        label={ex.blindTranscript ? 'Écoute aveugle (essayez sans lire !)' : 'Écouter la question'}
+                        compact
+                      />
                     </div>
+                  )}
+                  {ex.blindTranscript && (revealedBlind[ex.id] || isChecked) && (
+                    <div className="transcript-box">« {ex.blindTranscript} »</div>
                   )}
                   <FrenchInput
                     value={state.prepAnswers[ex.id] || ''}
@@ -293,6 +316,7 @@ export const PrepPlayer: React.FC<PrepPlayerProps> = ({
                     compact
                   />
                 </div>
+                <VoiceRecorder label="Répondre à voix haute (micro)" />
                 <FrenchInput
                   value={state.prepAnswers[ex.id] || ''}
                   onChange={(v) => onUpdateAnswer(ex.id, v)}

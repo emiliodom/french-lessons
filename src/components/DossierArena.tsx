@@ -25,6 +25,7 @@ import { gradeDossierActivity } from '../utils/gradeEngine';
 import { AccentBar, FrenchInput, FrenchTextarea } from './AccentBar';
 import { AudioPlayer } from './AudioPlayer';
 import { FeedbackBox } from './PrepPlayer';
+import { VoiceRecorder } from './VoiceRecorder';
 
 export const DOSSIER_ACTIVITIES = [
   { id: 'act1', number: 1, title: 'Organiser un circuit (Paola)', badge: 'Page 8 · /10' },
@@ -375,6 +376,7 @@ export const DossierArena: React.FC<DossierArenaProps> = ({
                   <div className="exercise-audio">
                     <AudioPlayer src={p.audio} label={`Écouter la question #${idx + 1}`} compact />
                   </div>
+                  <VoiceRecorder label="Enregistrer ma réponse orale" />
                   <FrenchInput
                     value={entry.answer}
                     onChange={(val) =>
@@ -565,6 +567,7 @@ export const DossierArena: React.FC<DossierArenaProps> = ({
 
                   {shown && <div className="transcript-box">{t.transcript}</div>}
 
+                  <VoiceRecorder label={`Répondre à voix haute (Tour #${t.turn})`} />
                   <FrenchInput
                     value={d.act8[t.id] || ''}
                     onChange={(val) =>

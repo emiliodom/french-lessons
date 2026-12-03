@@ -53,6 +53,7 @@ export interface PrepTypedItem {
   prompt: string;
   context?: string;
   audioUrl?: string;
+  blindTranscript?: string;
   placeholder: string;
   accepted: string[];
   modelAnswer: string;
