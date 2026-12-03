@@ -1804,6 +1804,66 @@ code {
   border-color: var(--green);
 }
 
+/* Mastery Lab (SRS, Interleaving, Shadowing) */
+.lab-tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lab-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.lab-tab:hover {
+  border-color: var(--teal);
+}
+
+.lab-tab.is-active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #fff;
+}
+
+.confidence-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.srs-feedback-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.srs-rate-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: var(--bg-subtle);
+  padding: 12px 14px;
+  border-radius: 12px;
+}
+
 @media print {
   .sidebar,
   .mobile-bar,

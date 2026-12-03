@@ -3,6 +3,7 @@ import {
   ArrowRight,
   BarChart3,
   BookOpen,
+  Brain,
   CheckCircle2,
   Compass,
   FileText,
@@ -17,6 +18,7 @@ import {
 import { CurriculumLibrary } from './components/CurriculumLibrary';
 import { DiagnosticReport } from './components/DiagnosticReport';
 import { DOSSIER_ACTIVITIES, DossierArena } from './components/DossierArena';
+import { MasteryLab } from './components/MasteryLab';
 import { PrepPlayer } from './components/PrepPlayer';
 import { getStandaloneStepById } from './data/modules';
 import { PREP_STEPS } from './data/prepData';
@@ -223,6 +225,18 @@ export default function App() {
             <Layers size={16} />
             <span>18 Modules Autonomes</span>
           </button>
+
+          <div className="nav-group-title">
+            <span>Sciences Cognitives</span>
+          </div>
+          <button
+            type="button"
+            className={`nav-item ${activeView === 'mastery-lab' ? 'is-active' : ''}`}
+            onClick={() => navigate('mastery-lab')}
+          >
+            <Brain size={16} />
+            <span>Labo Maîtrise (SRS · Mix)</span>
+          </button>
         </nav>
 
         <div className="sidebar__footer">
@@ -411,6 +425,7 @@ export default function App() {
         )}
 
         {activeView === 'report' && <DiagnosticReport state={state} onNavigate={navigate} />}
+        {activeView === 'mastery-lab' && <MasteryLab />}
         {activeView === 'library' && (
           <CurriculumLibrary
             state={state}

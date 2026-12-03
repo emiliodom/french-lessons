@@ -57,6 +57,8 @@ export const PrepPlayer: React.FC<PrepPlayerProps> = ({
   const [activeTimerId, setActiveTimerId] = useState<string | null>(null);
   const [secondsLeft, setSecondsLeft] = useState<number>(0);
   const [revealedBlind, setRevealedBlind] = useState<Record<string, boolean>>({});
+  // Active Retrieval Practice toggle (Roediger & Karpicke, 2006): hide rules while answering!
+  const [retrievalMode, setRetrievalMode] = useState<boolean>(false);
 
   useEffect(() => {
     if (!activeTimerId || secondsLeft <= 0) return;
@@ -125,9 +127,25 @@ export const PrepPlayer: React.FC<PrepPlayerProps> = ({
         </div>
       </header>
 
-      {/* Concept Cards */}
+      {/* Concept Cards (can be hidden in Active Retrieval Mode) */}
       <section className="section-block">
-        <h2 className="section-heading">1. Comprendre le réflexe</h2>
+        <div className="section-heading-row">
+          <h2 className="section-heading">1. Comprendre le réflexe</h2>
+          <button
+            type="button"
+            className={`chip-btn ${retrievalMode ? 'is-active' : ''}`}
+            onClick={() => setRetrievalMode((v) => !v)}
+            title="Masquer les règles pendant les exercices pour tester votre vraie mémoire (Rappel Actif)"
+          >
+            {retrievalMode ? <Eye size={13} /> : <EyeOff size={13} />}
+            {retrievalMode ? 'Afficher les règles' : 'Mode Rappel Actif (masquer les règles)'}
+          </button>
+        </div>
+        {retrievalMode ? (
+          <div className="example-callout">
+            <strong>Mode Rappel Actif activé :</strong> les règles sont masquées pour forcer la récupération en mémoire (Roediger & Karpicke). Cliquez sur « Afficher les règles » si besoin !
+          </div>
+        ) : (
         <div className="concept-grid">
           {step.concepts.map((card, idx) => (
             <article key={idx} className="concept-card">
@@ -154,6 +172,7 @@ export const PrepPlayer: React.FC<PrepPlayerProps> = ({
             </article>
           ))}
         </div>
+        )}
       </section>
 
       {/* Practice Drills */}

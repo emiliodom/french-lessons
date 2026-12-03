@@ -48,7 +48,14 @@ Faithful interactive conversion of all 8 activities from *Cosmopolite 2 — Cahi
   2. **Pratique Guidée** (4 typed drills with the French Accent Bar)
   3. **Écoute Aveugle & Dictée** (3 audio-only blind listening challenges)
   4. **Simulateur Temps Réel** (3 live teacher Q&A turns with countdown timer, microphone self-recorder, and model French audio)
-- **215 total French MP3 tracks** (`2` authentic textbook tracks + `43` COD/COI prep clips + `170` standalone module clips in `public/audio/modules/`).
+- **224 total French MP3 tracks** (`2` authentic textbook tracks + `43` COD/COI prep clips + `170` standalone module clips + `9` `i+1` shadowing story clips).
+
+### Part 5 — Labo Maîtrise (Cognitive Science & SLA Engine)
+Built directly from evidence-based learning literature (see [`docs/LEARNING_SCIENCE_ANALYSIS.md`](docs/LEARNING_SCIENCE_ANALYSIS.md)):
+- **SM-2 Spaced Repetition (`Révision Espacée`):** Schedules reviews across all 18 live modules with dynamic intervals and ease factors.
+- **Interleaved Practice (`Entraînement Entrelacé`):** Unlabeled mixed sessions across topics to train real-time rule discrimination.
+- **Active Retrieval & Confidence Calibration:** `Mode Rappel Actif` hides rules during practice; confidence ratings detect **Hypercorrection Alerts** (confident mistakes prioritized for review).
+- **Shadowing & `i+1` Comprehensible Input:** Connected A1, A2, and B1 French audio stories with phrase-by-phrase shadowing playback and microphone self-recording.
 
 ---
 
