@@ -9,6 +9,7 @@ import {
   ACT8_TURNS,
   type DialogueBlank,
 } from '../data/dossierData';
+import { ALL_STANDALONE_STEPS } from '../data/modules';
 import { PREP_STEPS } from '../data/prepData';
 import type { ErrorTag, ItemGrade, SkillCategory, UserState } from '../types/lesson';
 import {
@@ -20,7 +21,7 @@ import {
 } from './frenchGrading';
 
 export function gradePrepStep(stepId: string, state: UserState): ItemGrade[] {
-  const step = PREP_STEPS.find((s) => s.id === stepId);
+  const step = [...PREP_STEPS, ...ALL_STANDALONE_STEPS].find((s) => s.id === stepId);
   if (!step) return [];
 
   const grades: ItemGrade[] = [];
@@ -84,15 +85,18 @@ export function gradePrepStep(stepId: string, state: UserState): ItemGrade[] {
     } else if (ex.kind === 'simulator') {
       const raw = state.prepAnswers[ex.id] || '';
       const norm = stripAccents(normalizeFrench(raw));
-      const req = ex.requiredPronoun;
-      const hasPronoun =
-        req === "l'"
-          ? norm.includes("l'")
-          : new RegExp(`\\b${req}\\b`).test(norm);
-      const tags = detectPronounErrors(raw, req);
-      const hasVerbOrSentence = norm.split(' ').length >= 3;
-      const isCorrect = hasPronoun && hasVerbOrSentence && tags.length === 0;
-      const isPartial = !isCorrect && hasPronoun && norm.length > 0;
+      const req = stripAccents(normalizeFrench(ex.requiredPronoun));
+      const isCodCoiStep = stepId.startsWith('prep-');
+      const hasKeyword =
+        req.includes("'")
+          ? norm.includes(req)
+          : req.includes(' ')
+          ? norm.includes(req)
+          : new RegExp(`\\b${req}\\b`).test(norm) || norm.includes(req);
+      const tags = isCodCoiStep ? detectPronounErrors(raw, ex.requiredPronoun) : [];
+      const hasVerbOrSentence = norm.split(' ').filter(Boolean).length >= 3;
+      const isCorrect = hasKeyword && hasVerbOrSentence && tags.length === 0;
+      const isPartial = !isCorrect && (hasKeyword || hasVerbOrSentence) && norm.length > 0;
 
       grades.push({
         itemId: ex.id,
@@ -105,7 +109,7 @@ export function gradePrepStep(stepId: string, state: UserState): ItemGrade[] {
           ? `Super réflexe ! ${ex.explanation}`
           : !raw.trim()
           ? `Écoutez la question et tapez votre réponse. Modèles : « ${ex.modelAnswers.join(' » / « ')} »`
-          : `Vérifiez le pronom attendu (« ${req} ») et la structure. Modèles : « ${ex.modelAnswers.join(' » / « ')} »`,
+          : `Vérifiez l’élément clé attendu (« ${ex.requiredPronoun} ») et la structure. Modèles : « ${ex.modelAnswers.join(' » / « ')} »`,
         userAnswer: raw || '(vide)',
         expectedHint: ex.modelAnswers[0],
         skill: ex.skill,
@@ -432,9 +436,9 @@ export const SKILL_LABELS: Record<SkillCategory, string> = {
 };
 
 export function buildDiagnosticSummary(state: UserState): DiagnosticSummary {
-  const prepGrades = PREP_STEPS.filter((s) => state.prepChecked[s.id]).flatMap((s) =>
-    gradePrepStep(s.id, state)
-  );
+  const prepGrades = [...PREP_STEPS, ...ALL_STANDALONE_STEPS]
+    .filter((s) => state.prepChecked[s.id])
+    .flatMap((s) => gradePrepStep(s.id, state));
   const dossierIds = ['act1', 'act2', 'act3', 'act4', 'act5', 'act6', 'act7', 'act8'];
   const dossierGrades = dossierIds
     .filter((id) => state.dossierChecked[id])

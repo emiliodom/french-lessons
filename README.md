@@ -41,9 +41,14 @@ Faithful interactive conversion of all 8 activities from *Cosmopolite 2 — Cahi
 - **Ce qui va très bien** (strengths) & **À revoir / À améliorer** (targeted remediation links).
 - Printable / PDF-exportable report (`Imprimer / PDF`).
 
-### Part 4 — Standalone A1–B1 Curriculum Catalog (18 Modules)
-- Browse all **18 pre-authored standalone French subjects** (6 A1, 6 A2, 6 B1 across 5 categories) directly inside the **18 Modules Autonomes** tab or in [`curriculum/subjects.json`](curriculum/subjects.json) and [`curriculum/BUILDER_HANDOFF.md`](curriculum/BUILDER_HANDOFF.md).
-- Every subject includes pre-written rules, TTS audio scripts, and starter drills ready to hand off to a builder with minimal token usage.
+### Part 4 — 18 / 18 Live Standalone A1–B1 Modules (Fully Built!)
+- All **18 standalone French modules** (6 **A1**, 6 **A2**, 6 **B1** across 5 categories) are **100% built, playable, and audio-enabled** directly inside the **18 Modules Autonomes** tab!
+- Each standalone module in `src/data/modules/` includes **4 complete interactive parts**:
+  1. **Règles & Déclic** (concept card + audio + 4 QCM diagnostics)
+  2. **Pratique Guidée** (4 typed drills with the French Accent Bar)
+  3. **Écoute Aveugle & Dictée** (3 audio-only blind listening challenges)
+  4. **Simulateur Temps Réel** (3 live teacher Q&A turns with countdown timer, microphone self-recorder, and model French audio)
+- **215 total French MP3 tracks** (`2` authentic textbook tracks + `43` COD/COI prep clips + `170` standalone module clips in `public/audio/modules/`).
 
 ---
 

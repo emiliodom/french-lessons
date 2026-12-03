@@ -1,21 +1,21 @@
 import React, { useState } from 'react';
 import {
   ArrowRight,
-  BookMarked,
-  Check,
-  Copy,
+  CheckCircle2,
+  Clock,
   Headphones,
   Layers,
-  Sparkles,
 } from 'lucide-react';
-import {
-  CURRICULUM_SUBJECTS,
-  type CefrLevel,
-  type SubjectCategory,
-} from '../data/curriculumCatalog';
+import type { CefrLevel, SubjectCategory } from '../data/curriculumCatalog';
+import { ALL_STANDALONE_MODULES } from '../data/modules';
+import { PREP_STEPS } from '../data/prepData';
+import type { UserState } from '../types/lesson';
+import { gradePrepStep } from '../utils/gradeEngine';
 
 interface CurriculumLibraryProps {
-  onOpenLiveModule: () => void;
+  state: UserState;
+  onOpenCodCoi: () => void;
+  onOpenStandaloneModule: (stepId: string) => void;
 }
 
 const LEVELS: Array<'ALL' | CefrLevel> = ['ALL', 'A1', 'A2', 'B1'];
@@ -28,38 +28,74 @@ const CATEGORIES: Array<'ALL' | SubjectCategory> = [
   'Écoute & Phonétique',
 ];
 
-export const CurriculumLibrary: React.FC<CurriculumLibraryProps> = ({ onOpenLiveModule }) => {
+export const CurriculumLibrary: React.FC<CurriculumLibraryProps> = ({
+  state,
+  onOpenCodCoi,
+  onOpenStandaloneModule,
+}) => {
   const [levelFilter, setLevelFilter] = useState<'ALL' | CefrLevel>('ALL');
   const [catFilter, setCatFilter] = useState<'ALL' | SubjectCategory>('ALL');
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const filtered = CURRICULUM_SUBJECTS.filter((s) => {
+  const allCards = [
+    ...ALL_STANDALONE_MODULES.filter((m) => m.level === 'A1').map((m) => ({
+      id: m.id,
+      title: m.title,
+      subtitle: m.subtitle,
+      level: m.level,
+      levelTag: m.levelTag,
+      category: m.category,
+      duration: m.duration,
+      objective: m.objective,
+      stepIds: m.steps.map((s) => s.id),
+      audioCount: m.audioClips.length,
+      isFlagship: false,
+    })),
+    {
+      id: 'a2-cod-coi',
+      title: 'Maîtrise des pronoms COD & COI + Dossier PDF',
+      subtitle: 'le, la, l’, les · lui, leur · 7 étapes + Dossier Brest-Quimper (8 activités)',
+      level: 'A2' as CefrLevel,
+      levelTag: 'A1–A2 · COMPLET',
+      category: 'Grammaire & Pronoms' as SubjectCategory,
+      duration: '45 min',
+      objective:
+        'Parcours immersif complet avec 7 étapes de préparation, 45 pistes audio et votre Dossier PDF interactif.',
+      stepIds: PREP_STEPS.map((s) => s.id),
+      audioCount: 45,
+      isFlagship: true,
+    },
+    ...ALL_STANDALONE_MODULES.filter((m) => m.level !== 'A1').map((m) => ({
+      id: m.id,
+      title: m.title,
+      subtitle: m.subtitle,
+      level: m.level,
+      levelTag: m.levelTag,
+      category: m.category,
+      duration: m.duration,
+      objective: m.objective,
+      stepIds: m.steps.map((s) => s.id),
+      audioCount: m.audioClips.length,
+      isFlagship: false,
+    })),
+  ];
+
+  const filtered = allCards.filter((s) => {
     if (levelFilter !== 'ALL' && s.level !== levelFilter) return false;
     if (catFilter !== 'ALL' && s.category !== catFilter) return false;
     return true;
   });
 
-  const copySpec = async (spec: (typeof CURRICULUM_SUBJECTS)[number]) => {
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(spec, null, 2));
-      setCopiedId(spec.id);
-      window.setTimeout(() => setCopiedId(null), 1800);
-    } catch {
-      // Ignore clipboard failure
-    }
-  };
-
   return (
     <div className="lesson-stage">
       <header className="stage-header">
         <div className="stage-header__eyebrow">
-          <span className="pill pill--teal">Catalogue A1 → B1</span>
-          <span className="pill pill--soft">18 modules autonomes pré-écrits</span>
+          <span className="pill pill--teal">18 / 18 Modules Construits & Actifs</span>
+          <span className="pill pill--soft">Niveaux A1 · A2 · B1</span>
+          <span className="pill pill--soft">215 pistes audio françaises</span>
         </div>
-        <h1 className="stage-header__title">Bibliothèque de Modules (A1–B1)</h1>
+        <h1 className="stage-header__title">Tous les Modules Autonomes (A1–B1)</h1>
         <p className="stage-header__subtitle">
-          18 sujets autonomes classés par niveau CECRL et catégorie, avec scripts audio, règles clés et exercices prêts pour le builder (<code>curriculum/subjects.json</code>).
+          Chaque sujet est 100 % interactif et autonome : Règles + QCM, Pratique guidée avec barre d’accents, Écoute aveugle & Dictée, et Simulateur temps réel avec micro.
         </p>
       </header>
 
@@ -73,7 +109,7 @@ export const CurriculumLibrary: React.FC<CurriculumLibraryProps> = ({ onOpenLive
               className={`chip-btn ${levelFilter === lvl ? 'is-active' : ''}`}
               onClick={() => setLevelFilter(lvl)}
             >
-              {lvl === 'ALL' ? 'Tous (18)' : lvl}
+              {lvl === 'ALL' ? 'Tous (18)' : `${lvl} (6)`}
             </button>
           ))}
         </div>
@@ -94,90 +130,65 @@ export const CurriculumLibrary: React.FC<CurriculumLibraryProps> = ({ onOpenLive
       </div>
 
       <div className="catalog-grid">
-        {filtered.map((sub) => {
-          const isOpen = expandedId === sub.id;
+        {filtered.map((card) => {
+          const doneSteps = card.stepIds.filter((id) => state.prepChecked[id]).length;
+          const totalSteps = card.stepIds.length;
+          const grades = card.stepIds
+            .filter((id) => state.prepChecked[id])
+            .flatMap((id) => gradePrepStep(id, state));
+          const earned = grades.reduce((s, g) => s + g.earned, 0);
+          const max = grades.reduce((s, g) => s + g.max, 0);
+          const pct = max > 0 ? Math.round((earned / max) * 100) : null;
+
+          const firstUnfinished =
+            card.stepIds.find((id) => !state.prepChecked[id]) || card.stepIds[0];
+
           return (
             <article
-              key={sub.id}
-              className={`catalog-card ${sub.status === 'live' ? 'is-live' : ''}`}
+              key={card.id}
+              className={`catalog-card is-live ${doneSteps === totalSteps ? 'is-completed' : ''}`}
             >
               <div className="catalog-card__top">
-                <span className={`pill ${sub.status === 'live' ? 'pill--teal' : 'pill--soft'}`}>
-                  {sub.levelTag}
-                </span>
+                <span className="pill pill--teal">{card.levelTag}</span>
                 <span className="catalog-cat">
-                  <Layers size={12} /> {sub.category}
+                  <Layers size={12} /> {card.category}
                 </span>
               </div>
 
-              <h3 className="catalog-card__title">{sub.title}</h3>
-              <p className="catalog-card__sub">{sub.subtitle}</p>
-              <p className="catalog-card__obj">{sub.objective}</p>
+              <h3 className="catalog-card__title">{card.title}</h3>
+              <p className="catalog-card__sub">{card.subtitle}</p>
+              <p className="catalog-card__obj">{card.objective}</p>
 
-              {isOpen && (
-                <div className="catalog-details">
-                  <div className="catalog-details__block">
-                    <strong>
-                      <BookMarked size={13} /> Règles clés pré-rédigées
-                    </strong>
-                    <ul>
-                      {sub.keyRules.map((r, i) => (
-                        <li key={i}>{r}</li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="catalog-details__block">
-                    <strong>
-                      <Headphones size={13} /> Scripts audio TTS ({sub.audioScripts.length})
-                    </strong>
-                    <ul>
-                      {sub.audioScripts.map((a) => (
-                        <li key={a.id}>
-                          <code>{a.voice}</code> : « {a.text} »
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="catalog-details__block">
-                    <strong>
-                      <Sparkles size={13} /> Exercices modèles
-                    </strong>
-                    <ul>
-                      {sub.sampleDrills.map((d, i) => (
-                        <li key={i}>
-                          {d.prompt} → <code>{d.expected}</code>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              )}
+              <div className="catalog-meta-row">
+                <span>
+                  <Clock size={12} /> {card.duration}
+                </span>
+                <span>
+                  <Headphones size={12} /> {card.audioCount} pistes audio
+                </span>
+                <span>
+                  <CheckCircle2 size={12} /> {doneSteps}/{totalSteps} étapes
+                  {pct !== null ? ` · ${pct}%` : ''}
+                </span>
+              </div>
 
               <div className="catalog-card__footer">
-                {sub.status === 'live' ? (
-                  <button type="button" className="btn btn--primary" onClick={onOpenLiveModule}>
-                    Ouvrir ce module <ArrowRight size={15} />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="chip-btn"
-                    onClick={() => setExpandedId(isOpen ? null : sub.id)}
-                  >
-                    {isOpen ? 'Masquer le blueprint' : 'Voir scripts & blueprint'}
-                  </button>
-                )}
-
                 <button
                   type="button"
-                  className="chip-btn"
-                  onClick={() => copySpec(sub)}
-                  title="Copier le JSON prêt pour le builder"
+                  className="btn btn--primary"
+                  style={{ width: '100%', justifyContent: 'center' }}
+                  onClick={() =>
+                    card.isFlagship
+                      ? onOpenCodCoi()
+                      : onOpenStandaloneModule(firstUnfinished)
+                  }
                 >
-                  {copiedId === sub.id ? <Check size={13} /> : <Copy size={13} />}
-                  {copiedId === sub.id ? 'JSON copié' : 'Copier JSON'}
+                  {doneSteps > 0 && doneSteps < totalSteps
+                    ? 'Continuer le module'
+                    : doneSteps === totalSteps
+                    ? 'Réviser le module'
+                    : 'Lancer le module'}
+                  <ArrowRight size={15} />
                 </button>
               </div>
             </article>

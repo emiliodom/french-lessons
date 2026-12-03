@@ -18,6 +18,7 @@ import { CurriculumLibrary } from './components/CurriculumLibrary';
 import { DiagnosticReport } from './components/DiagnosticReport';
 import { DOSSIER_ACTIVITIES, DossierArena } from './components/DossierArena';
 import { PrepPlayer } from './components/PrepPlayer';
+import { getStandaloneStepById } from './data/modules';
 import { PREP_STEPS } from './data/prepData';
 import type { UserState } from './types/lesson';
 import { buildDiagnosticSummary } from './utils/gradeEngine';
@@ -110,6 +111,7 @@ export default function App() {
   const dossierDoneCount = DOSSIER_ACTIVITIES.filter((a) => state.dossierChecked[a.id]).length;
 
   const activePrep = PREP_STEPS.find((s) => s.id === activeView);
+  const activeStandalone = getStandaloneStepById(activeView);
   const activeDossier = DOSSIER_ACTIVITIES.find((a) => a.id === activeView);
 
   return (
@@ -410,7 +412,81 @@ export default function App() {
 
         {activeView === 'report' && <DiagnosticReport state={state} onNavigate={navigate} />}
         {activeView === 'library' && (
-          <CurriculumLibrary onOpenLiveModule={() => navigate('prep-1')} />
+          <CurriculumLibrary
+            state={state}
+            onOpenCodCoi={() => navigate('prep-1')}
+            onOpenStandaloneModule={(stepId) => navigate(stepId)}
+          />
+        )}
+        {activeStandalone && (
+          <PrepPlayer
+            step={activeStandalone.step}
+            state={state}
+            onUpdateAnswer={(itemId, val) =>
+              setState((prev) => ({
+                ...prev,
+                prepAnswers: { ...prev.prepAnswers, [itemId]: val },
+              }))
+            }
+            onUpdateDualVerb={(itemId, field) =>
+              setState((prev) => {
+                const cur = prev.prepDualVerbs[itemId] || { cod: false, coi: false };
+                return {
+                  ...prev,
+                  prepDualVerbs: {
+                    ...prev.prepDualVerbs,
+                    [itemId]: { ...cur, [field]: !cur[field] },
+                  },
+                };
+              })
+            }
+            onSubmitStep={(stepId) =>
+              setState((prev) => ({
+                ...prev,
+                prepChecked: { ...prev.prepChecked, [stepId]: true },
+              }))
+            }
+            onResetStep={(stepId) =>
+              setState((prev) => {
+                const nextAnswers = { ...prev.prepAnswers };
+                const nextDual = { ...prev.prepDualVerbs };
+                for (const ex of activeStandalone.step.exercises) {
+                  delete nextAnswers[ex.id];
+                  delete nextDual[ex.id];
+                }
+                return {
+                  ...prev,
+                  prepAnswers: nextAnswers,
+                  prepDualVerbs: nextDual,
+                  prepChecked: { ...prev.prepChecked, [stepId]: false },
+                };
+              })
+            }
+            onNext={() => {
+              const idx = activeStandalone.module.steps.findIndex(
+                (s) => s.id === activeStandalone.step.id
+              );
+              const nextStep = activeStandalone.module.steps[idx + 1];
+              navigate(nextStep ? nextStep.id : 'report');
+            }}
+            nextLabel={(() => {
+              const idx = activeStandalone.module.steps.findIndex(
+                (s) => s.id === activeStandalone.step.id
+              );
+              const nextStep = activeStandalone.module.steps[idx + 1];
+              return nextStep
+                ? `Étape ${nextStep.number} : ${nextStep.title}`
+                : 'Voir mon bilan complet';
+            })()}
+            moduleContext={{
+              title: activeStandalone.module.title,
+              levelTag: activeStandalone.module.levelTag,
+              totalSteps: activeStandalone.module.steps.length,
+              steps: activeStandalone.module.steps,
+              onSelectStep: (stepId) => navigate(stepId),
+              onBackToLibrary: () => navigate('library'),
+            }}
+          />
         )}
       </main>
     </div>

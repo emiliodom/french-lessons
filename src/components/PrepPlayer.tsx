@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   Clock,
@@ -26,6 +27,14 @@ interface PrepPlayerProps {
   onResetStep: (stepId: string) => void;
   onNext: () => void;
   nextLabel: string;
+  moduleContext?: {
+    title: string;
+    levelTag: string;
+    totalSteps: number;
+    steps: PrepStep[];
+    onSelectStep: (stepId: string) => void;
+    onBackToLibrary: () => void;
+  };
 }
 
 export const PrepPlayer: React.FC<PrepPlayerProps> = ({
@@ -37,6 +46,7 @@ export const PrepPlayer: React.FC<PrepPlayerProps> = ({
   onResetStep,
   onNext,
   nextLabel,
+  moduleContext,
 }) => {
   const isChecked = !!state.prepChecked[step.id];
   const grades: ItemGrade[] = isChecked ? gradePrepStep(step.id, state) : [];
@@ -67,12 +77,43 @@ export const PrepPlayer: React.FC<PrepPlayerProps> = ({
   return (
     <div className="lesson-stage">
       <header className="stage-header">
+        {moduleContext && (
+          <div className="module-topbar">
+            <button
+              type="button"
+              className="link-btn"
+              onClick={moduleContext.onBackToLibrary}
+            >
+              <ArrowLeft size={14} /> Retour aux 18 Modules
+            </button>
+            <div className="module-stepper">
+              {moduleContext.steps.map((s) => {
+                const done = !!state.prepChecked[s.id];
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className={`chip-btn ${s.id === step.id ? 'is-active' : ''}`}
+                    onClick={() => moduleContext.onSelectStep(s.id)}
+                  >
+                    {done ? '✓ ' : ''}
+                    {s.number}. {s.title}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
         <div className="stage-header__eyebrow">
-          <span className="pill pill--teal">Préparation · Étape {step.number} / 7</span>
+          <span className="pill pill--teal">
+            {moduleContext
+              ? `${moduleContext.levelTag} · ${moduleContext.title} · Étape ${step.number} / ${moduleContext.totalSteps}`
+              : `Préparation · Étape ${step.number} / 7`}
+          </span>
           <span className="pill pill--soft">
             <Clock size={13} /> {step.duration}
           </span>
-          <span className="pill pill--soft">Zéro spoiler du dossier</span>
+          {!moduleContext && <span className="pill pill--soft">Zéro spoiler du dossier</span>}
         </div>
         <h1 className="stage-header__title">{step.title}</h1>
         <p className="stage-header__subtitle">{step.subtitle}</p>
@@ -119,7 +160,7 @@ export const PrepPlayer: React.FC<PrepPlayerProps> = ({
       <section className="section-block">
         <div className="section-heading-row">
           <h2 className="section-heading">2. Entraînement guidé</h2>
-          {step.id === 'prep-6' && (
+          {step.exercises.some((e) => e.kind === 'simulator') && (
             <div className="timer-toggle">
               <span>Chrono temps réel :</span>
               {[0, 12, 8].map((sec) => (
